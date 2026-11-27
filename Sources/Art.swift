@@ -1,7 +1,9 @@
 import AppKit
 import SwiftUI
 
-enum Pointer: String, CaseIterable { case telescopic = "Telescopic", hand = "Hand", paw = "Paw", arrow = "Arrow" }
+enum Pointer: String, CaseIterable { case telescopic = "Telescopic", hand = "Hand", paw = "Paw", arrow = "Arrow", purpleHand = "Purple Pop", pinkHand = "Pink Pop"
+    var isMolded: Bool { self == .purpleHand || self == .pinkHand }
+}
 enum Ink: String, CaseIterable {
     case butter = "Butter", mint = "Mint", rose = "Rose", lilac = "Lilac", cloud = "Cloud"
     var color: Color {
@@ -69,6 +71,10 @@ func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, angle:
     let fill = NSColor(ink.color).cgColor
     if type == .telescopic {
         paintTelescopic(c, accent: fill)
+        return
+    }
+    if type.isMolded {
+        paintMoldedHand(c, pink: type == .pinkHand)
         return
     }
     if type == .arrow {

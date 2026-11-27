@@ -53,10 +53,10 @@ struct Preferences: View {
                     Text("Pointer")
                     Picker("Pointer style", selection: $o.pointer) {
                         ForEach(Pointer.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }.labelsHidden().pickerStyle(.segmented)
+                    }.labelsHidden().pickerStyle(.menu)
                 }
                 GridRow {
-                    Text("Color")
+                    Text(o.pointer.isMolded ? "Effect color" : "Color")
                     HStack(spacing: 9) {
                         ForEach(Ink.allCases, id: \.self) { ink in
                             Button { o.ink = ink } label: {
