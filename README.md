@@ -4,6 +4,8 @@ Tapstick is a native macOS menu-bar app that follows your cursor with a telescop
 
 **[Download Tapstick for Mac (.zip)](https://github.com/tarikkreso/Tapstick/releases/latest/download/Tapstick.zip)** · Apple silicon and Intel · macOS 13 or later
 
+![Animated preview of the telescoping pointer moving across Tapstick’s Mac settings window and tapping with a ring effect](docs/images/tapstick-mac.gif)
+
 ## Pointer styles
 
 ![Four Tapstick pointer styles, labeled Telescopic, Hand, Paw, and Arrow](docs/images/pointer-gallery.png)
