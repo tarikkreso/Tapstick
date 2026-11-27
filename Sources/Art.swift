@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-enum Pointer: String, CaseIterable { case hand = "Hand", paw = "Paw", arrow = "Arrow" }
+enum Pointer: String, CaseIterable { case telescopic = "Telescopic", hand = "Hand", paw = "Paw", arrow = "Arrow" }
 enum Ink: String, CaseIterable {
     case butter = "Butter", mint = "Mint", rose = "Rose", lilac = "Lilac", cloud = "Cloud"
     var color: Color {
@@ -31,7 +31,7 @@ final class Options: ObservableObject {
         let d = UserDefaults.standard
         d.register(defaults: ["active": true, "size": 1.0, "mood": 0.5, "flash": true, "volume": 0.45])
         active = d.bool(forKey: "active")
-        pointer = Pointer(rawValue: d.string(forKey: "pointer") ?? "") ?? .hand
+        pointer = Pointer(rawValue: d.string(forKey: "pointer") ?? "") ?? .telescopic
         ink = Ink(rawValue: d.string(forKey: "ink") ?? "") ?? .butter
         size = d.double(forKey: "size")
         mood = d.double(forKey: "mood")
@@ -68,6 +68,10 @@ func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, age: D
         c.drawPath(using: .fillStroke)
     }
     let fill = NSColor(ink.color).cgColor
+    if type == .telescopic {
+        paintTelescopic(c, accent: fill)
+        return
+    }
     if type == .arrow {
         let p = CGMutablePath()
         p.addLines(between: [CGPoint.zero, CGPoint(x: 31,y: 1), CGPoint(x: 21,y: 8), CGPoint(x: 35,y: 17), CGPoint(x: 30,y: 23), CGPoint(x: 16,y: 13), CGPoint(x: 13,y: 24)])
