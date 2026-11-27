@@ -1,0 +1,27 @@
+# Tapstick
+
+Tapstick is a native macOS menu-bar app that follows your cursor with an animated hand, paw, or arrow. Use it to point something out during a demo or screen share. Share the entire display to include the pointer overlay.
+
+## Run the app
+
+Download `Tapstick.zip` from [Releases](https://github.com/tarikkreso/Tapstick/releases), unzip it, and open Tapstick. Settings open on first launch. Use the hand icon in the menu bar to reopen them.
+
+| Shortcut | Action |
+| --- | --- |
+| Control–Option–P | Show or hide the pointer |
+| Control–Option–T | Enter or exit presentation mode |
+
+During normal use, clicks pass through to the app underneath. Presentation mode catches mouse clicks so you can tap on a slide without advancing it. The keyboard stays available. Press Control–Option–T to return to normal use.
+
+Settings include pointer shape, color, size, tap energy, flashes, and sound. Choose a built-in sound or load a local audio file.
+
+## Build from source
+
+With Xcode and its macOS SDK installed, run:
+
+```sh
+./build.sh
+open build/Tapstick.app
+```
+
+The build script produces a universal app for Apple silicon and Intel targeting macOS 13 or later. It signs the bundle locally. The downloadable build is ad-hoc signed and has no Apple notarization.
