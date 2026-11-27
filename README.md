@@ -10,6 +10,8 @@ Tapstick is a native macOS menu-bar app that follows your cursor with a telescop
 
 ![Four Tapstick pointer styles, labeled Telescopic, Hand, Paw, and Arrow](docs/images/pointer-gallery.png)
 
+![Close-up of the Hand pointer showing the index fingernail, curled fingers, shaded palm, and cuff](docs/images/hand-detail.png)
+
 ## Run the app
 
 Unzip the download and open Tapstick. Settings open on first launch. Use the hand icon in the menu bar to reopen them.
