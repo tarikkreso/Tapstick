@@ -104,7 +104,53 @@ func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, angle:
     curve(23,-4,21,-13,17,-11)
     curve(14,-10,16,-6,18,-3)
     p.closeSubpath()
-    shape(p, fill)
+    // Model the palm with the selected ink so each swatch retains its hue.
+    let tone = NSColor(ink.color).usingColorSpace(.sRGB) ?? NSColor(ink.color)
+    let highlight = tone.blended(withFraction: 0.43, of: .white) ?? tone
+    let shadow = tone.blended(withFraction: 0.30, of: .black) ?? tone
+    c.saveGState()
+    c.addPath(p)
+    c.clip()
+    if let wash = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                             colors: [highlight.cgColor, tone.cgColor, shadow.cgColor] as CFArray,
+                             locations: [0, 0.52, 1]) {
+        c.drawLinearGradient(wash, start: CGPoint(x: 12, y: -8), end: CGPoint(x: 22, y: 18),
+                             options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+    }
+    c.restoreGState()
+    c.setStrokeColor(outline)
+    c.setLineWidth(1.5)
+    c.addPath(p)
+    c.strokePath()
+
+    // Separate the curled fingertips and the pad of the raised thumb.
+    func crease(from start: CGPoint, through control: CGPoint, to end: CGPoint) {
+        c.move(to: start)
+        c.addQuadCurve(to: end, control: control)
+        c.strokePath()
+    }
+    let creaseColor = shadow.blended(withFraction: 0.40, of: .black) ?? shadow
+    c.setStrokeColor(creaseColor.cgColor)
+    c.setLineWidth(0.95)
+    crease(from: CGPoint(x: 14, y: 5), through: CGPoint(x: 17, y: 2), to: CGPoint(x: 21, y: 5))
+    crease(from: CGPoint(x: 16, y: 11), through: CGPoint(x: 19, y: 7), to: CGPoint(x: 23, y: 9))
+    crease(from: CGPoint(x: 20, y: 16), through: CGPoint(x: 22, y: 12), to: CGPoint(x: 26, y: 13))
+    crease(from: CGPoint(x: 18, y: -3), through: CGPoint(x: 23, y: -3), to: CGPoint(x: 25, y: 1))
+    c.setLineWidth(0.6)
+    crease(from: CGPoint(x: 10, y: -2), through: CGPoint(x: 11, y: 0), to: CGPoint(x: 10.5, y: 1))
+    let nail = CGPath(roundedRect: CGRect(x: 0.7, y: -2.2, width: 5.4, height: 2.9),
+                      cornerWidth: 1.35, cornerHeight: 1.35, transform: nil)
+    c.setFillColor(highlight.cgColor)
+    c.addPath(nail)
+    c.drawPath(using: .fillStroke)
+
+    let cuff = CGPath(roundedRect: CGRect(x: 33, y: 1.4, width: 4.6, height: 9),
+                      cornerWidth: 1.6, cornerHeight: 1.6, transform: nil)
+    c.setFillColor(highlight.cgColor)
+    c.setStrokeColor(outline)
+    c.setLineWidth(1.0)
+    c.addPath(cuff)
+    c.drawPath(using: .fillStroke)
 }
 
 final class Glyph: NSView {
