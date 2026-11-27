@@ -1,0 +1,126 @@
+import AppKit
+import SwiftUI
+
+enum Pointer: String, CaseIterable { case hand = "Hand", paw = "Paw", arrow = "Arrow" }
+enum Ink: String, CaseIterable {
+    case butter = "Butter", mint = "Mint", rose = "Rose", lilac = "Lilac", cloud = "Cloud"
+    var color: Color {
+        switch self {
+        case .butter: return Color(red: 1, green: 0.82, blue: 0.32)
+        case .mint: return Color(red: 0.53, green: 0.89, blue: 0.72)
+        case .rose: return Color(red: 1, green: 0.57, blue: 0.62)
+        case .lilac: return Color(red: 0.77, green: 0.69, blue: 1)
+        case .cloud: return .white
+        }
+    }
+}
+
+final class Options: ObservableObject {
+    @Published var active: Bool { didSet { save(active, "active") } }
+    @Published var pointer: Pointer { didSet { save(pointer.rawValue, "pointer") } }
+    @Published var ink: Ink { didSet { save(ink.rawValue, "ink") } }
+    @Published var size: Double { didSet { save(size, "size") } }
+    @Published var mood: Double { didSet { save(mood, "mood") } }
+    @Published var flash: Bool { didSet { save(flash, "flash") } }
+    @Published var voice: String { didSet { save(voice, "voice") } }
+    @Published var volume: Double { didSet { save(volume, "volume") } }
+    @Published var custom: String { didSet { save(custom, "custom") } }
+    @Published var presenting = false
+    private func save(_ v: Any, _ k: String) { UserDefaults.standard.set(v, forKey: k) }
+    init() {
+        let d = UserDefaults.standard
+        d.register(defaults: ["active": true, "size": 1.0, "mood": 0.5, "flash": true, "volume": 0.45])
+        active = d.bool(forKey: "active")
+        pointer = Pointer(rawValue: d.string(forKey: "pointer") ?? "") ?? .hand
+        ink = Ink(rawValue: d.string(forKey: "ink") ?? "") ?? .butter
+        size = d.double(forKey: "size")
+        mood = d.double(forKey: "mood")
+        flash = d.bool(forKey: "flash")
+        volume = d.double(forKey: "volume")
+        voice = d.string(forKey: "voice") ?? "Muted"
+        custom = d.string(forKey: "custom") ?? ""
+    }
+}
+
+// Local origin is the tip. Shape and handle extend down and to the right.
+func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, age: Double, energy: Double, flash: Bool) {
+    c.saveGState()
+    defer { c.restoreGState() }
+    c.scaleBy(x: size, y: size)
+    let outline = CGColor(gray: 0.12, alpha: 1)
+    if flash && age < 0.32 {
+        let p = age / 0.32
+        let r = 4 + 17 * p
+        c.setLineWidth(2.4)
+        c.setStrokeColor(NSColor(ink.color).withAlphaComponent(1-p).cgColor)
+        c.strokeEllipse(in: CGRect(x: -r, y: -r, width: 2*r, height: 2*r))
+    }
+    let bounce = age < 0.45 ? sin(age * 26) * exp(-age * 9) * energy : 0
+    c.translateBy(x: 3 + bounce * 8, y: 3 + bounce * 5)
+    c.rotate(by: 0.41 + bounce * 0.13)
+    c.setLineJoin(.round)
+    c.setLineCap(.round)
+    func shape(_ path: CGPath, _ color: CGColor) {
+        c.addPath(path)
+        c.setFillColor(color)
+        c.setStrokeColor(outline)
+        c.setLineWidth(1.8)
+        c.drawPath(using: .fillStroke)
+    }
+    let fill = NSColor(ink.color).cgColor
+    if type == .arrow {
+        let p = CGMutablePath()
+        p.addLines(between: [CGPoint.zero, CGPoint(x: 31,y: 1), CGPoint(x: 21,y: 8), CGPoint(x: 35,y: 17), CGPoint(x: 30,y: 23), CGPoint(x: 16,y: 13), CGPoint(x: 13,y: 24)])
+        p.closeSubpath()
+        shape(p, fill)
+        return
+    }
+    let rod = CGPath(roundedRect: CGRect(x: 27,y: 3,width: 54,height: 5), cornerWidth: 2.5, cornerHeight: 2.5, transform: nil)
+    shape(rod, CGColor(gray: 0.78, alpha: 1))
+    if type == .paw {
+        shape(CGPath(ellipseIn: CGRect(x: 11,y: -5,width: 23,height: 23), transform: nil), fill)
+        for (x,y) in [(0,-2),(4,-11),(13,-14),(22,-12)] {
+            shape(CGPath(ellipseIn: CGRect(x: x,y: y,width: 9,height: 11), transform: nil), fill)
+        }
+        c.setFillColor(outline)
+        c.fillEllipse(in: CGRect(x: 16,y: 1,width: 12,height: 10))
+        return
+    }
+    let p = CGMutablePath()
+    p.move(to: CGPoint(x: 2,y: -3))
+    func curve(_ a: CGFloat,_ b: CGFloat,_ d: CGFloat,_ e: CGFloat,_ x: CGFloat,_ y: CGFloat) {
+        p.addCurve(to: CGPoint(x:x,y:y),control1: CGPoint(x:a,y:b),control2: CGPoint(x:d,y:e))
+    }
+    curve(-2,-3,-2,3,2,4)
+    p.addLine(to: CGPoint(x: 14,y: 5))
+    curve(11,8,13,11,16,11)
+    curve(14,14,17,17,20,16)
+    curve(20,20,25,20,28,17)
+    curve(33,15,36,10,35,4)
+    curve(35,0,31,-2,27,-3)
+    curve(23,-4,21,-13,17,-11)
+    curve(14,-10,16,-6,18,-3)
+    p.closeSubpath()
+    shape(p, fill)
+}
+
+final class Glyph: NSView {
+    override var isFlipped: Bool { true }
+    let options: Options
+    var age = 10.0
+    var energy = 1.0
+    let tip = CGPoint(x: 205, y: 130)
+    var flipX = false
+    var flipY = false
+    init(_ options: Options) { self.options = options; super.init(frame: .zero) }
+    required init?(coder: NSCoder) { fatalError() }
+    override func draw(_ dirtyRect: NSRect) {
+        guard let c = NSGraphicsContext.current?.cgContext else { return }
+        c.clear(bounds)
+        c.saveGState()
+        c.translateBy(x: tip.x, y: tip.y)
+        c.scaleBy(x: flipX ? -1 : 1, y: flipY ? -1 : 1)
+        paintPointer(c, type: options.pointer, ink: options.ink, size: options.size, age: age, energy: energy, flash: options.flash)
+        c.restoreGState()
+    }
+}
