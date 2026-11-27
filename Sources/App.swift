@@ -32,6 +32,7 @@ final class ShieldSurface: NSView {
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let options = Options()
+    let systemCursor = SystemCursor()
     lazy var glyph = Glyph(options)
     lazy var overlay = Glass(NSRect(x: 0,y: 0,width: 410,height: 260), interactive: false)
     var stamps: [ClickStamp] = []
@@ -79,12 +80,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status.button?.toolTip = "Tapstick"
         if options.active {
             tick()
+            systemCursor.setHidden(options.hideCursor)
             if timer == nil {
                 let next = Timer(timeInterval: 1/60, repeats: true) { [weak self] _ in self?.tick() }
                 RunLoop.main.add(next, forMode: .common)
                 timer = next
             }
         } else {
+            systemCursor.setHidden(false)
             timer?.invalidate()
             timer = nil
             stamps.forEach { $0.panel.orderOut(nil) }
@@ -195,6 +198,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = item("Settings…", #selector(showSettings))
         _ = item("Quit Tapstick", #selector(quit))
     }
+    func applicationWillTerminate(_ notification: Notification) { systemCursor.setHidden(false) }
     @objc func quit() { NSApp.terminate(nil) }
     @objc func showSettings() {
         if settings == nil {

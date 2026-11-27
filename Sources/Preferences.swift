@@ -63,6 +63,7 @@ struct Preferences: View {
                         }
                     }
                 }
+                GridRow { Text("System cursor"); Toggle("Hide while Tapstick is on", isOn: $o.hideCursor) }
                 GridRow { Text("Size"); Slider(value: $o.size, in: 0.55...2.1).accessibilityLabel("Pointer size") }
                 GridRow { Text("Tap energy"); Slider(value: $o.mood, in: 0...1).accessibilityLabel("Tap energy") }
                 GridRow {

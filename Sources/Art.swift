@@ -19,6 +19,7 @@ final class Options: ObservableObject {
     @Published var active: Bool { didSet { save(active, "active") } }
     @Published var pointer: Pointer { didSet { save(pointer.rawValue, "pointer") } }
     @Published var ink: Ink { didSet { save(ink.rawValue, "ink") } }
+    @Published var hideCursor: Bool { didSet { save(hideCursor, "hideCursor") } }
     @Published var size: Double { didSet { save(size, "size") } }
     @Published var mood: Double { didSet { save(mood, "mood") } }
     @Published var effect: ClickEffect { didSet { save(effect.rawValue, "effect") } }
@@ -30,10 +31,11 @@ final class Options: ObservableObject {
     private func save(_ v: Any, _ k: String) { UserDefaults.standard.set(v, forKey: k) }
     init() {
         let d = UserDefaults.standard
-        d.register(defaults: ["active": true, "size": 1.0, "mood": 0.5, "flash": true, "duration": 0.55, "volume": 0.45])
+        d.register(defaults: ["active": true, "hideCursor": true, "size": 1.0, "mood": 0.5, "flash": true, "duration": 0.55, "volume": 0.45])
         active = d.bool(forKey: "active")
         pointer = Pointer(rawValue: d.string(forKey: "pointer") ?? "") ?? .telescopic
         ink = Ink(rawValue: d.string(forKey: "ink") ?? "") ?? .butter
+        hideCursor = d.bool(forKey: "hideCursor")
         size = d.double(forKey: "size")
         mood = d.double(forKey: "mood")
         effect = ClickEffect(rawValue: d.string(forKey: "effect") ?? "") ?? (d.bool(forKey: "flash") ? .ring : .none)
