@@ -1,6 +1,6 @@
 # Tapstick
 
-Tapstick is a native macOS menu-bar app that follows your cursor with an animated hand, paw, or arrow. Use it to point something out during a demo or screen share. Share the entire display to include the pointer overlay.
+Tapstick is a native macOS menu-bar app that follows your cursor with a telescoping presentation pointer, hand, paw, or arrow. Use it to point something out during a demo or screen share. Share the entire display to include the pointer overlay.
 
 ## Run the app
 
@@ -13,7 +13,11 @@ Download `Tapstick.zip` from [Releases](https://github.com/tarikkreso/Tapstick/r
 
 During normal use, clicks pass through to the app underneath. Presentation mode catches mouse clicks so you can tap on a slide without advancing it. The keyboard stays available. Press Control–Option–T to return to normal use.
 
-Settings include pointer shape, color, size, tap energy, flashes, and sound. Choose a built-in sound or load a local audio file.
+The telescoping pointer has a rubber tip, polished steel sections, a walnut grip, and a colored collar. Adjust the pointer size, color, and tap energy in Settings.
+
+After-click effects stay where you clicked as you move the pointer. Choose Ring, Double ripple, Sparks, Focus brackets, Confetti, or Off. Set the animation duration from 0.20 to 1.20 seconds.
+
+Choose a built-in sound or load a local audio file.
 
 ## Build from source
 
