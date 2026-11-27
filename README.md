@@ -4,7 +4,9 @@ Tapstick is a native macOS menu-bar app that follows your cursor with a telescop
 
 **[Download Tapstick for Mac (.zip)](https://github.com/tarikkreso/Tapstick/releases/latest/download/Tapstick.zip)** · Apple silicon and Intel · macOS 13 or later
 
-![Telescoping pointer with a rubber tip, steel shaft, and walnut grip](docs/images/telescoping-pointer.png)
+## Pointer styles
+
+![Four Tapstick pointer styles, labeled Telescopic, Hand, Paw, and Arrow](docs/images/pointer-gallery.png)
 
 ## Run the app
 
@@ -18,6 +20,8 @@ Unzip the download and open Tapstick. Settings open on first launch. Use the han
 During normal use, clicks pass through to the app underneath. Presentation mode catches mouse clicks so you can tap on a slide without advancing it. The keyboard stays available. Press Control–Option–T to return to normal use.
 
 The telescoping pointer has a rubber tip, polished steel sections, a walnut grip, and a colored collar. Set **Size** from 55% to 500% and rotate the handle with **Angle**. For example, 24° places the handle below and to the right of the tip. Set 156° for the mirror image. The pointer turns inward near display edges.
+
+![Telescoping pointer with a rubber tip, steel shaft, and walnut grip](docs/images/telescoping-pointer.png)
 
 Tapstick hides the macOS cursor while active and restores it when switched off or quit. To keep both visible, turn off **System cursor → Hide while Tapstick is on**. Background cursor hiding uses an optional WindowServer capability and can vary by macOS version.
 
