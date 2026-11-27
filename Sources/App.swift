@@ -83,14 +83,13 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let bounds = NSSize(width: diameter, height: diameter)
             if overlay.frame.size != bounds { overlay.setContentSize(bounds) }
             tick()
-            systemCursor.setHidden(options.hideCursor)
             if timer == nil {
                 let next = Timer(timeInterval: 1/60, repeats: true) { [weak self] _ in self?.tick() }
                 RunLoop.main.add(next, forMode: .common)
                 timer = next
             }
         } else {
-            systemCursor.setHidden(false)
+            systemCursor.restore()
             timer?.invalidate()
             timer = nil
             stamps.forEach { $0.panel.orderOut(nil) }
@@ -100,6 +99,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func tick() {
         let pos = NSEvent.mouseLocation
         let now = clock()
+        if options.active && options.hideCursor { systemCursor.maintainHidden(at: now) }
+        else { systemCursor.restore() }
         for stamp in stamps where stamp.panel.isVisible { stamp.step(now) }
         let age = now - lastTap
         if dirty || age < 0.5 || glyph.age < 0.5 {
@@ -208,7 +209,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = item("Settings…", #selector(showSettings))
         _ = item("Quit Tapstick", #selector(quit))
     }
-    func applicationWillTerminate(_ notification: Notification) { systemCursor.setHidden(false) }
+    func applicationWillTerminate(_ notification: Notification) { systemCursor.restore() }
     @objc func quit() { NSApp.terminate(nil) }
     @objc func showSettings() {
         if settings == nil {
