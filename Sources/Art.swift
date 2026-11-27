@@ -21,7 +21,8 @@ final class Options: ObservableObject {
     @Published var ink: Ink { didSet { save(ink.rawValue, "ink") } }
     @Published var size: Double { didSet { save(size, "size") } }
     @Published var mood: Double { didSet { save(mood, "mood") } }
-    @Published var flash: Bool { didSet { save(flash, "flash") } }
+    @Published var effect: ClickEffect { didSet { save(effect.rawValue, "effect") } }
+    @Published var duration: Double { didSet { save(duration, "duration") } }
     @Published var voice: String { didSet { save(voice, "voice") } }
     @Published var volume: Double { didSet { save(volume, "volume") } }
     @Published var custom: String { didSet { save(custom, "custom") } }
@@ -29,13 +30,14 @@ final class Options: ObservableObject {
     private func save(_ v: Any, _ k: String) { UserDefaults.standard.set(v, forKey: k) }
     init() {
         let d = UserDefaults.standard
-        d.register(defaults: ["active": true, "size": 1.0, "mood": 0.5, "flash": true, "volume": 0.45])
+        d.register(defaults: ["active": true, "size": 1.0, "mood": 0.5, "flash": true, "duration": 0.55, "volume": 0.45])
         active = d.bool(forKey: "active")
         pointer = Pointer(rawValue: d.string(forKey: "pointer") ?? "") ?? .telescopic
         ink = Ink(rawValue: d.string(forKey: "ink") ?? "") ?? .butter
         size = d.double(forKey: "size")
         mood = d.double(forKey: "mood")
-        flash = d.bool(forKey: "flash")
+        effect = ClickEffect(rawValue: d.string(forKey: "effect") ?? "") ?? (d.bool(forKey: "flash") ? .ring : .none)
+        duration = min(1.2, max(0.2, d.double(forKey: "duration")))
         volume = d.double(forKey: "volume")
         voice = d.string(forKey: "voice") ?? "Muted"
         custom = d.string(forKey: "custom") ?? ""
@@ -43,18 +45,11 @@ final class Options: ObservableObject {
 }
 
 // Local origin is the tip. Shape and handle extend down and to the right.
-func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, age: Double, energy: Double, flash: Bool) {
+func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, age: Double, energy: Double) {
     c.saveGState()
     defer { c.restoreGState() }
     c.scaleBy(x: size, y: size)
     let outline = CGColor(gray: 0.12, alpha: 1)
-    if flash && age < 0.32 {
-        let p = age / 0.32
-        let r = 4 + 17 * p
-        c.setLineWidth(2.4)
-        c.setStrokeColor(NSColor(ink.color).withAlphaComponent(1-p).cgColor)
-        c.strokeEllipse(in: CGRect(x: -r, y: -r, width: 2*r, height: 2*r))
-    }
     let bounce = age < 0.45 ? sin(age * 26) * exp(-age * 9) * energy : 0
     c.translateBy(x: 3 + bounce * 8, y: 3 + bounce * 5)
     c.rotate(by: 0.41 + bounce * 0.13)
@@ -124,7 +119,7 @@ final class Glyph: NSView {
         c.saveGState()
         c.translateBy(x: tip.x, y: tip.y)
         c.scaleBy(x: flipX ? -1 : 1, y: flipY ? -1 : 1)
-        paintPointer(c, type: options.pointer, ink: options.ink, size: options.size, age: age, energy: energy, flash: options.flash)
+        paintPointer(c, type: options.pointer, ink: options.ink, size: options.size, age: age, energy: energy)
         c.restoreGState()
     }
 }

@@ -8,7 +8,7 @@ if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--draw-icon" {
     ctx.fillPath()
     ctx.translateBy(x: 166,y: 692)
     ctx.scaleBy(x: 1,y:-1)
-    paintPointer(ctx,type:.hand,ink:.butter,size:9,age:1,energy:1,flash:false)
+    paintPointer(ctx,type:.hand,ink:.butter,size:9,age:1,energy:1)
     let png = NSBitmapImageRep(cgImage:ctx.makeImage()!).representation(using:.png,properties:[:])!
     try png.write(to:URL(fileURLWithPath:CommandLine.arguments[2]))
 } else {

@@ -19,7 +19,7 @@ struct Preferences: View {
                 if !o.active { controller.play() }
             } label: {
                 ZStack(alignment: .bottomLeading) {
-                    TimelineView(.explicit((0...30).map { hit.addingTimeInterval(Double($0) / 60) })) { time in
+                    TimelineView(.explicit((0...72).map { hit.addingTimeInterval(Double($0) / 60) })) { time in
                         Canvas { context, canvas in
                             let age = time.date.timeIntervalSince(hit)
                             for x in stride(from: 8, to: Int(canvas.width), by: 16) {
@@ -28,8 +28,12 @@ struct Preferences: View {
                                 }
                             }
                             context.withCGContext { c in
-                                c.translateBy(x: canvas.width*0.4,y: canvas.height*0.43)
-                                paintPointer(c, type: o.pointer, ink: o.ink, size: o.size*1.45, age: max(0,age), energy: 0.35+o.mood*1.8, flash: o.flash)
+                                c.translateBy(x: canvas.width*0.33,y: canvas.height*0.40)
+                                c.saveGState()
+                                c.scaleBy(x: o.size, y: o.size)
+                                o.effect.draw(c, progress: max(0,age)/o.duration, ink: o.ink)
+                                c.restoreGState()
+                                paintPointer(c, type: o.pointer, ink: o.ink, size: o.size*1.2, age: max(0,age), energy: 0.35+o.mood*1.8)
                             }
                         }
                     }
@@ -61,7 +65,20 @@ struct Preferences: View {
                 }
                 GridRow { Text("Size"); Slider(value: $o.size, in: 0.55...2.1).accessibilityLabel("Pointer size") }
                 GridRow { Text("Tap energy"); Slider(value: $o.mood, in: 0...1).accessibilityLabel("Tap energy") }
-                GridRow { Text("Tap flash"); Toggle("Show ring on click", isOn: $o.flash) }
+                GridRow {
+                    Text("After click")
+                    Picker("After-click effect", selection: $o.effect) {
+                        ForEach(ClickEffect.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }.labelsHidden()
+                }
+                GridRow {
+                    Text("Duration")
+                    HStack {
+                        Slider(value: $o.duration, in: 0.2...1.2, step: 0.05).accessibilityLabel("Effect duration")
+                        Text(o.duration.formatted(.number.precision(.fractionLength(2))) + " s")
+                            .font(.caption.monospacedDigit())
+                    }.disabled(o.effect == .none)
+                }
                 GridRow {
                     Text("Sound")
                     HStack {
@@ -86,7 +103,7 @@ struct Preferences: View {
                 Button("Start") { controller.present() }.disabled(controller.keys[2] == nil)
             }
         }
-        .tint(accent).padding(22).frame(width: 428)
+        .tint(accent).padding(22).frame(width: 460)
         .alert("This audio file could not be opened.", isPresented: $fileError) { Button("OK") {} }
     }
     func chooseFile() {

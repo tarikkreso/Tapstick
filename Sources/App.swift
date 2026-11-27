@@ -34,6 +34,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let options = Options()
     lazy var glyph = Glyph(options)
     lazy var overlay = Glass(NSRect(x: 0,y: 0,width: 410,height: 260), interactive: false)
+    var stamps: [ClickStamp] = []
     var shields: [Glass] = []
     var status: NSStatusItem!
     var settings: NSWindow?
@@ -86,12 +87,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             timer?.invalidate()
             timer = nil
+            stamps.forEach { $0.panel.orderOut(nil) }
             overlay.orderOut(nil)
         }
     }
     func tick() {
         let pos = NSEvent.mouseLocation
-        let age = clock() - lastTap
+        let now = clock()
+        for stamp in stamps where stamp.panel.isVisible { stamp.step(now) }
+        let age = now - lastTap
         if dirty || age < 0.5 || glyph.age < 0.5 {
             glyph.age = age
             glyph.energy = energy
@@ -118,6 +122,18 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let now = clock()
         let quick = max(0, 1 - (now-lastTap)/0.45)
         energy = 0.35 + options.mood * 1.8 + quick * (0.4 + options.mood)
+        if options.effect != .none {
+            let stamp: ClickStamp
+            if let idle = stamps.first(where: { !$0.panel.isVisible }) {
+                stamp = idle
+            } else if stamps.count >= 24, let oldest = stamps.min(by: { $0.start < $1.start }) {
+                stamp = oldest
+            } else {
+                stamp = ClickStamp(frame: .zero)
+                stamps.append(stamp)
+            }
+            stamp.show(at: NSEvent.mouseLocation, options: options, now: now)
+        }
         lastTap = now
         tick()
         play()
