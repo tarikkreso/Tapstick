@@ -1,12 +1,16 @@
 # Tapstick
 
-Tapstick is a native macOS menu-bar app that follows your cursor with a telescoping presentation pointer, hand, paw, or arrow. Use it to point something out during a demo or screen share. Share the entire display to include the pointer overlay.
+Tapstick is a native macOS menu-bar app that follows your cursor with one of six pointer styles. Use it to point something out during a demo or screen share. Share the entire display to include the pointer overlay.
 
 **[Download Tapstick for Mac (.zip)](https://github.com/tarikkreso/Tapstick/releases/latest/download/Tapstick.zip)** · Apple silicon and Intel · macOS 13 or later
 
 ![Animated preview of the telescoping pointer moving across Tapstick’s Mac settings window and tapping with a ring effect](docs/images/tapstick-mac.gif)
 
 ## Pointer styles
+
+Choose **Purple Pop** or **Pink Pop** in Settings for a glossy molded hand on a chrome shaft. Set the angle to 114° to hold it upright as shown.
+
+![Purple and pink molded hand pointers with extended index fingers and thumbs, curled knuckles, and silver shafts](docs/images/molded-hands.png)
 
 ![Four Tapstick pointer styles, labeled Telescopic, Hand, Paw, and Arrow](docs/images/pointer-gallery.png)
 
