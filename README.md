@@ -15,7 +15,9 @@ Download `Tapstick.zip` from [Releases](https://github.com/tarikkreso/Tapstick/r
 
 During normal use, clicks pass through to the app underneath. Presentation mode catches mouse clicks so you can tap on a slide without advancing it. The keyboard stays available. Press Control–Option–T to return to normal use.
 
-The telescoping pointer has a rubber tip, polished steel sections, a walnut grip, and a colored collar. Adjust the pointer size, color, and tap energy in Settings.
+The telescoping pointer has a rubber tip, polished steel sections, a walnut grip, and a colored collar. Set **Size** from 55% to 500% and rotate the handle with **Angle**. For example, 24° places the handle below and to the right of the tip. Set 156° for the mirror image. The pointer turns inward near display edges.
+
+Tapstick hides the macOS cursor while active and restores it when switched off or quit. To keep both visible, turn off **System cursor → Hide while Tapstick is on**. Background cursor hiding uses an optional WindowServer capability and can vary by macOS version.
 
 After-click effects stay where you clicked as you move the pointer. Choose Ring, Double ripple, Sparks, Focus brackets, Confetti, or Off. Set the animation duration from 0.20 to 1.20 seconds.
 
