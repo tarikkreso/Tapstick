@@ -28,12 +28,16 @@ struct Preferences: View {
                                 }
                             }
                             context.withCGContext { c in
-                                c.translateBy(x: canvas.width*0.33,y: canvas.height*0.40)
+                                let radians = o.angle * .pi / 180
+                                let length = o.size * 72
+                                let previewScale = min(1, (canvas.height-20)/(abs(sin(radians))*length + 16*o.size), (canvas.width-20)/(abs(cos(radians))*length + 16*o.size))
+                                c.translateBy(x: canvas.width/2 - cos(radians)*length*previewScale/2, y: canvas.height/2 - sin(radians)*length*previewScale/2)
+                                c.scaleBy(x: previewScale, y: previewScale)
                                 c.saveGState()
                                 c.scaleBy(x: o.size, y: o.size)
                                 o.effect.draw(c, progress: max(0,age)/o.duration, ink: o.ink)
                                 c.restoreGState()
-                                paintPointer(c, type: o.pointer, ink: o.ink, size: o.size*1.2, age: max(0,age), energy: 0.35+o.mood*1.8)
+                                paintPointer(c, type: o.pointer, ink: o.ink, size: o.size*0.8, angle: o.angle, age: max(0,age), energy: 0.35+o.mood*1.8)
                             }
                         }
                     }
@@ -64,7 +68,20 @@ struct Preferences: View {
                     }
                 }
                 GridRow { Text("System cursor"); Toggle("Hide while Tapstick is on", isOn: $o.hideCursor) }
-                GridRow { Text("Size"); Slider(value: $o.size, in: 0.55...2.1).accessibilityLabel("Pointer size") }
+                GridRow {
+                    Text("Size")
+                    HStack {
+                        Slider(value: $o.size, in: 0.55...5).accessibilityLabel("Pointer size")
+                        Text(o.size.formatted(.percent)).monospacedDigit().frame(width: 48)
+                    }
+                }
+                GridRow {
+                    Text("Angle")
+                    HStack {
+                        Slider(value: $o.angle, in: -180...180, step: 1).accessibilityLabel("Pointer angle")
+                        Text("\(Int(o.angle))°").monospacedDigit().frame(width: 48)
+                    }
+                }
                 GridRow { Text("Tap energy"); Slider(value: $o.mood, in: 0...1).accessibilityLabel("Tap energy") }
                 GridRow {
                     Text("After click")

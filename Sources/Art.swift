@@ -20,6 +20,7 @@ final class Options: ObservableObject {
     @Published var pointer: Pointer { didSet { save(pointer.rawValue, "pointer") } }
     @Published var ink: Ink { didSet { save(ink.rawValue, "ink") } }
     @Published var hideCursor: Bool { didSet { save(hideCursor, "hideCursor") } }
+    @Published var angle: Double { didSet { save(angle, "angle") } }
     @Published var size: Double { didSet { save(size, "size") } }
     @Published var mood: Double { didSet { save(mood, "mood") } }
     @Published var effect: ClickEffect { didSet { save(effect.rawValue, "effect") } }
@@ -31,12 +32,13 @@ final class Options: ObservableObject {
     private func save(_ v: Any, _ k: String) { UserDefaults.standard.set(v, forKey: k) }
     init() {
         let d = UserDefaults.standard
-        d.register(defaults: ["active": true, "hideCursor": true, "size": 1.0, "mood": 0.5, "flash": true, "duration": 0.55, "volume": 0.45])
+        d.register(defaults: ["active": true, "hideCursor": true, "size": 1.5, "angle": 24.0, "mood": 0.5, "flash": true, "duration": 0.55, "volume": 0.45])
         active = d.bool(forKey: "active")
         pointer = Pointer(rawValue: d.string(forKey: "pointer") ?? "") ?? .telescopic
         ink = Ink(rawValue: d.string(forKey: "ink") ?? "") ?? .butter
         hideCursor = d.bool(forKey: "hideCursor")
-        size = d.double(forKey: "size")
+        size = min(5, max(0.55, d.double(forKey: "size")))
+        angle = min(180, max(-180, d.double(forKey: "angle")))
         mood = d.double(forKey: "mood")
         effect = ClickEffect(rawValue: d.string(forKey: "effect") ?? "") ?? (d.bool(forKey: "flash") ? .ring : .none)
         duration = min(1.2, max(0.2, d.double(forKey: "duration")))
@@ -47,14 +49,14 @@ final class Options: ObservableObject {
 }
 
 // Local origin is the tip. Shape and handle extend down and to the right.
-func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, age: Double, energy: Double) {
+func paintPointer(_ c: CGContext, type: Pointer, ink: Ink, size: CGFloat, angle: Double = 24, age: Double, energy: Double) {
     c.saveGState()
     defer { c.restoreGState() }
     c.scaleBy(x: size, y: size)
     let outline = CGColor(gray: 0.12, alpha: 1)
     let bounce = age < 0.45 ? sin(age * 26) * exp(-age * 9) * energy : 0
-    c.translateBy(x: 3 + bounce * 8, y: 3 + bounce * 5)
-    c.rotate(by: 0.41 + bounce * 0.13)
+    c.rotate(by: angle * .pi / 180 + bounce * 0.13)
+    c.translateBy(x: bounce * 8, y: 0)
     c.setLineJoin(.round)
     c.setLineCap(.round)
     func shape(_ path: CGPath, _ color: CGColor) {
@@ -110,7 +112,7 @@ final class Glyph: NSView {
     let options: Options
     var age = 10.0
     var energy = 1.0
-    let tip = CGPoint(x: 205, y: 130)
+    var tip: CGPoint { CGPoint(x: bounds.midX, y: bounds.midY) }
     var flipX = false
     var flipY = false
     init(_ options: Options) { self.options = options; super.init(frame: .zero) }
@@ -121,7 +123,7 @@ final class Glyph: NSView {
         c.saveGState()
         c.translateBy(x: tip.x, y: tip.y)
         c.scaleBy(x: flipX ? -1 : 1, y: flipY ? -1 : 1)
-        paintPointer(c, type: options.pointer, ink: options.ink, size: options.size, age: age, energy: energy)
+        paintPointer(c, type: options.pointer, ink: options.ink, size: options.size, angle: options.angle, age: age, energy: energy)
         c.restoreGState()
     }
 }

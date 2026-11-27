@@ -79,6 +79,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status.button?.image = NSImage(systemSymbolName: options.presenting ? "play.rectangle.fill" : options.active ? "hand.point.up.left.fill" : "hand.point.up.left", accessibilityDescription: "Tapstick")
         status.button?.toolTip = "Tapstick"
         if options.active {
+            let diameter = 2 * ceil(120 * options.size)
+            let bounds = NSSize(width: diameter, height: diameter)
+            if overlay.frame.size != bounds { overlay.setContentSize(bounds) }
             tick()
             systemCursor.setHidden(options.hideCursor)
             if timer == nil {
@@ -106,8 +109,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if pos != lastPosition || dirty {
             if let screen = screens.first(where: { $0.contains(pos) }) {
-                let flipX = screen.maxX - pos.x < 90 * options.size
-                let flipY = pos.y - screen.minY < 54 * options.size
+                let radians = options.angle * .pi / 180
+                let dx = cos(radians)
+                let dy = sin(radians)
+                let left = pos.x - screen.minX, right = screen.maxX - pos.x
+                let top = screen.maxY - pos.y, bottom = pos.y - screen.minY
+                let width = (96 * abs(dx) + 12) * options.size
+                let height = (96 * abs(dy) + 12) * options.size
+                let flipX = dx >= 0 ? (right < width && left > right) : (left < width && right > left)
+                let flipY = dy >= 0 ? (bottom < height && top > bottom) : (top < height && bottom > top)
                 if glyph.flipX != flipX || glyph.flipY != flipY {
                     glyph.flipX = flipX
                     glyph.flipY = flipY
