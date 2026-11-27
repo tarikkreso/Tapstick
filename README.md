@@ -4,6 +4,12 @@ Tapstick is a native macOS menu-bar app that follows your cursor with one of six
 
 **[Download Tapstick for Mac (.zip)](https://github.com/tarikkreso/Tapstick/releases/latest/download/Tapstick.zip)** · Apple silicon and Intel · macOS 13 or later
 
+## Install on Mac
+
+1. Unzip `Tapstick.zip`, drag `Tapstick.app` into **Applications**, and try opening it.
+2. If macOS says it can’t verify the developer or check the app, dismiss the alert. For the copy downloaded from the GitHub link above, open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway** for Tapstick.
+3. Confirm that you want to open Tapstick and authenticate if prompted. If the button has disappeared, try opening Tapstick again and return to **Privacy & Security**. [Apple’s first-launch instructions](https://support.apple.com/en-us/102445)
+
 ![Animated preview of the telescoping pointer moving across Tapstick’s Mac settings window and tapping with a ring effect](docs/images/tapstick-mac.gif)
 
 ## Pointer styles
@@ -18,7 +24,7 @@ Choose **Purple Pop** or **Pink Pop** in Settings for a glossy molded hand on a 
 
 ## Run the app
 
-Unzip the download and open Tapstick. Settings open on first launch. Use the hand icon in the menu bar to reopen them.
+Settings open on first launch. Use the hand icon in the menu bar to reopen them.
 
 | Shortcut | Action |
 | --- | --- |
